@@ -1,5 +1,8 @@
 # Unreleased
 
+- `tikv-jemalloc-ctl` adds `thread::tcache_enabled`. Reads are safe; writes
+  require `unsafe` because they can initialize or tear down the calling
+  thread's tcache.
 - `tikv-jemalloc-sys` now uses prefixed symbols on AIX.
 - `tikv-jemallocator` replaces the legacy `Alloc` trait behind `alloc_trait`
   with `core::alloc::Allocator` on Rust 1.100 or later. It supports zero-sized

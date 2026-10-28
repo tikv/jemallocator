@@ -103,6 +103,66 @@ impl deallocatedp_mib {
     }
 }
 
+option! {
+    tcache_enabled tcache_enabled_mib[ name: b"thread.tcache.enabled\0" ] => bool |
+    ops: r |
+    test: tcache_enabled_read_test |
+    docs:
+    /// Enable/disable the calling thread's tcache.
+    ///
+    /// The tcache is implicitly flushed as a side effect of becoming disabled
+    /// (see jemalloc's `thread.tcache.flush`).
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// # #[global_allocator]
+    /// # static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+    /// #
+    /// # fn main() {
+    /// use tikv_jemalloc_ctl::thread;
+    /// let tcache = thread::tcache_enabled::mib().unwrap();
+    /// let enabled = tcache.read().unwrap();
+    ///
+    /// // SAFETY: main() runs outside thread-local cleanup and allocator
+    /// // callbacks.
+    /// unsafe { thread::tcache_enabled::write(!enabled) }.unwrap();
+    /// assert_eq!(tcache.read().unwrap(), !enabled);
+    /// unsafe { tcache.write(enabled) }.unwrap();
+    /// assert_eq!(thread::tcache_enabled::read().unwrap(), enabled);
+    /// # }
+    /// ```
+    mib_docs: /// See [`tcache_enabled`].
+}
+
+impl tcache_enabled {
+    /// Enables or disables the calling thread's tcache.
+    ///
+    /// # Safety
+    ///
+    /// Changing this setting can initialize or tear down the calling thread's
+    /// tcache. Callers must invoke it before jemalloc begins thread-local
+    /// cleanup - for instance it should not be called from a thread-local
+    /// destructor that may run after jemalloc's own, or inside allocator
+    /// callbacks such as extent hooks.
+    pub unsafe fn write(enabled: bool) -> Result<()> {
+        use crate::keys::Access;
+        Self::NAME.write(enabled)
+    }
+}
+
+impl tcache_enabled_mib {
+    /// Enables or disables the calling thread's tcache.
+    ///
+    /// # Safety
+    ///
+    /// See [`tcache_enabled::write`].
+    pub unsafe fn write(self, enabled: bool) -> Result<()> {
+        use crate::keys::Access;
+        builtin_mib_ref!(self, bool).write(enabled)
+    }
+}
+
 /// A thread-local pointer.
 ///
 /// It is neither `Sync` nor `Send`.
