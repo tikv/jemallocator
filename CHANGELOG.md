@@ -1,5 +1,15 @@
 # Unreleased
 
+- `tikv-jemallocator` replaces the legacy `Alloc` trait behind `alloc_trait`
+  with `core::alloc::Allocator` on Rust 1.100 or later. It supports zero-sized
+  layouts, reuses blocks for compatible same-class resizes, and attempts
+  in-place resizing across extent size classes. Failed growth preserves the
+  original block. See the
+  [macOS and Linux benchmark results](jemallocator/benches/allocator_comparison.md).
+- `tikv-jemalloc-sys` vendors TiKV jemalloc `5.4.x`, including the `mallocx` and
+  `dallocx` fast paths. Rust derives the default allocation alignment from the
+  target quantum and accepts overrides for custom builds. Cargo `links`
+  overrides can set `JEMALLOC_LG_QUANTUM` using `rustc-env`.
 - Raise the minimum supported Rust version to 1.72.0.
 - `tikv-jemalloc-ctl` adds typed mallctl names and MIBs and tightens input
   validation. Custom handles require `unsafe` and `Name::new` returns a
