@@ -3,9 +3,30 @@
 //! A key can only be read as its declared type.
 //!
 //! ```compile_fail
-//! use tikv_jemalloc_ctl::{epoch, Access};
+//! use tikv_jemalloc_ctl::{Access, Name};
 //!
-//! let _: bool = epoch::name().read().unwrap();
+//! let name = unsafe { Name::<u64>::new(b"epoch\0") }.unwrap();
+//! let _: bool = name.read().unwrap();
+//! ```
+//!
+//! A built-in option's name cannot be used as a typed write handle.
+//!
+//! ```compile_fail,E0599
+//! use tikv_jemalloc_ctl::{opt::abort, Access};
+//!
+//! abort::name().write(false).unwrap();
+//! ```
+//!
+//! ```compile_fail,E0599
+//! use tikv_jemalloc_ctl::{opt::abort, Access};
+//!
+//! abort::name().update(false).unwrap();
+//! ```
+//!
+//! ```compile_fail,E0599
+//! use tikv_jemalloc_ctl::{opt::abort, Access};
+//!
+//! abort::name().mib().unwrap().write(false).unwrap();
 //! ```
 //!
 //! Custom key construction requires `unsafe`.
@@ -19,9 +40,10 @@
 //! A MIB's indices cannot be changed through safe access.
 //!
 //! ```compile_fail
-//! use tikv_jemalloc_ctl::epoch;
+//! use tikv_jemalloc_ctl::Name;
 //!
-//! let mut mib = epoch::name().mib().unwrap();
+//! let name = unsafe { Name::<u64>::new(b"epoch\0") }.unwrap();
+//! let mut mib = name.mib().unwrap();
 //! mib[0] = 0;
 //! ```
 //!

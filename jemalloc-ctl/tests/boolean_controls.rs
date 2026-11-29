@@ -7,6 +7,8 @@ static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 fn read_boolean_option_by_name_and_mib() {
     let abort = opt::abort::read().unwrap();
     assert_eq!(opt::abort::mib().unwrap().read().unwrap(), abort);
+    let name: &'static core::ffi::CStr = opt::abort::name();
+    assert_eq!(name.to_bytes_with_nul(), b"opt.abort\0");
 }
 
 #[test]

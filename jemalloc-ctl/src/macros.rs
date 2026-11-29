@@ -43,9 +43,9 @@ macro_rules! types {
                 Ok($mib_id(indices))
             }
 
-            /// Key [`crate::keys::Name`].
-            pub fn name() -> crate::keys::Name<'static, $ret_ty> {
-                Self::NAME
+            /// Returns the NUL-terminated mallctl key name.
+            pub fn name() -> &'static core::ffi::CStr {
+                Self::NAME.as_c_str()
             }
         }
 

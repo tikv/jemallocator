@@ -1,4 +1,4 @@
-use tikv_jemalloc_ctl::{epoch, Access};
+use tikv_jemalloc_ctl::{epoch, Access, Name};
 
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
@@ -22,7 +22,8 @@ fn read_write_update() {
     let mib_updated = mib.update(0).unwrap();
     assert_eq!(mib_updated, mib_written.wrapping_add(1));
 
-    let name = epoch::name();
+    // SAFETY: epoch reads and accepts a uint64_t.
+    let name = unsafe { Name::<u64>::from_c_str(epoch::name()) }.unwrap();
     let typed_mib = name.mib().unwrap();
     assert_eq!(name.read().unwrap(), mib_updated);
     name.write(0).unwrap();
