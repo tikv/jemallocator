@@ -17,6 +17,9 @@
   `Result`. Typed handles support `&'static CStr` as a value type. Raw
   string reads and updates return `&CStr`. `Name::mib()` infers the MIB
   length from the allocator's lookup.
+- Built-in mallctl keys return `&CStr` from `name()`. Use the key's `read()`
+  or `mib()` for typed access, and `to_bytes_with_nul()` for the original
+  NUL-terminated bytes.
 - Raw string writes, `ThreadLocal::get`, and `profiling::prof_reset` now
   require `unsafe`. `prof_reset` caps the sampling setting at a safe limit.
 - The stats printing APIs require `use_std`. `stats_print` omits general

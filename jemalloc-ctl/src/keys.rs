@@ -10,9 +10,9 @@ const MAX_MIB_DEPTH: usize = 7;
 
 /// The name of a jemalloc control key with value type `T`.
 ///
-/// Built-in keys such as [`crate::epoch`] provide a name through their
-/// `name()` method. For a custom key, use [`Name::new`] with bytes or
-/// [`Name::from_c_str`] with an existing C string.
+/// For a key without a built-in wrapper, use [`Name::new`] with bytes or
+/// [`Name::from_c_str`] with an existing C string. Built-in keys such as
+/// [`crate::epoch`] expose their key string as a [`CStr`].
 ///
 /// # Example
 ///
@@ -433,7 +433,7 @@ mod tests {
     #[cfg(feature = "use_std")]
     #[test]
     fn name_formatting_omits_nul_and_escapes_invalid_utf8() {
-        let name = crate::epoch::name();
+        let name = crate::epoch::NAME;
         assert_eq!(std::format!("{name}"), "epoch");
         assert_eq!(name.as_bytes(), b"epoch\0");
 
@@ -550,7 +550,7 @@ mod tests {
 
     #[test]
     fn string_write_and_update_errors() {
-        let name = crate::version::name();
+        let name = crate::version::NAME;
         let mib = name.mib().unwrap();
         for (value, errno) in [
             ("", libc::EINVAL),
@@ -563,20 +563,6 @@ mod tests {
             assert_eq!(name.update(value).map(|_| ()), cvt(errno));
             assert_eq!(mib.update(value).map(|_| ()), cvt(errno));
         }
-    }
-
-    #[test]
-    fn mib_exposes_only_written_indices() {
-        let name = crate::arenas::narenas::name();
-        let mib = name.mib().unwrap();
-        let mut expected = [0; 2];
-        raw::name_to_mib(name.as_bytes(), &mut expected).unwrap();
-        assert_eq!(mib.as_ref(), &expected);
-        assert_eq!(mib[1], expected[1]);
-
-        // SAFETY: The indices were obtained above for the same key and type.
-        let restored = unsafe { Mib::from_raw(&expected) }.unwrap();
-        assert_eq!(mib, restored);
     }
 
     #[test]

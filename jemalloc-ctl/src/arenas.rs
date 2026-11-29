@@ -24,3 +24,23 @@ option! {
     /// ```
     mib_docs: /// See [`narenas`].
 }
+
+#[cfg(test)]
+mod tests {
+    use super::narenas;
+    use crate::{raw, Mib};
+
+    #[test]
+    fn mib_exposes_only_written_indices() {
+        let name = narenas::NAME;
+        let mib = name.mib().unwrap();
+        let mut expected = [0; 2];
+        raw::name_to_mib(name.as_bytes(), &mut expected).unwrap();
+        assert_eq!(mib.as_ref(), &expected);
+        assert_eq!(mib[1], expected[1]);
+
+        // SAFETY: The indices were obtained above for the same key and type.
+        let restored = unsafe { Mib::from_raw(&expected) }.unwrap();
+        assert_eq!(mib, restored);
+    }
+}

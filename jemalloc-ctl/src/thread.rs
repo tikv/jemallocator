@@ -43,7 +43,7 @@ option! {
 impl allocatedp {
     /// Reads value using string API.
     pub fn read() -> Result<ThreadLocal<u64>> {
-        unsafe { read_cstr(Self::name().as_c_str()).map(ThreadLocal) }
+        unsafe { read_cstr(Self::name()).map(ThreadLocal) }
     }
 }
 
@@ -92,7 +92,7 @@ option! {
 impl deallocatedp {
     /// Reads value using string API.
     pub fn read() -> Result<ThreadLocal<u64>> {
-        unsafe { read_cstr(Self::name().as_c_str()).map(ThreadLocal) }
+        unsafe { read_cstr(Self::name()).map(ThreadLocal) }
     }
 }
 
