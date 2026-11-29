@@ -1,6 +1,6 @@
 //! Sets `jemalloc` as the `#[global_allocator]` on targets that support it.
 //!
-//! Just add `tikv-jemallocator-global` as a dependency:
+//! Add `tikv-jemallocator-global` as a dependency:
 //!
 //! ```toml
 //! # Cargo.toml
@@ -8,8 +8,11 @@
 //! tikv-jemallocator-global = "0.8"
 //! ```
 //!
-//! and `jemalloc` will be used as the `#[global_allocator]` on targets that
-//! support it.
+//! Link the crate from your binary to select jemalloc on supported targets.
+//!
+//! ```rust
+//! use tikv_jemallocator_global as _;
+//! ```
 //!
 //! To unconditionally set `jemalloc` as the `#[global_allocator]` enable the
 //! `force_global_jemalloc` cargo feature.

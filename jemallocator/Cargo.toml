@@ -15,7 +15,7 @@ keywords = ["allocator", "jemalloc"]
 categories = ["memory-management", "api-bindings"]
 repository = "https://github.com/tikv/jemallocator"
 homepage = "https://github.com/tikv/jemallocator"
-documentation = "https://docs.rs/jemallocator"
+documentation = "https://docs.rs/tikv-jemallocator"
 description = """
 A Rust allocator backed by jemalloc
 """

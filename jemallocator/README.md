@@ -52,23 +52,19 @@ all allocations requested by Rust code in the same program.
 
 ## Platform support
 
-The following table describes the supported platforms: 
+The [CI matrix](https://github.com/tikv/jemallocator/blob/main/.github/workflows/main.yml)
+covers these targets. The test columns show which suites CI runs.
 
-* `build`: does the library compile for the target?
-* `run`: do `tikv-jemallocator` and `tikv-jemalloc-sys` tests pass on the target?
-* `jemalloc`: do `tikv-jemalloc`'s tests pass on the target?
+| Target | Build | Rust allocator and sys tests | jemalloc C tests |
+|--------|-------|------------------------------|------------------|
+| `aarch64-unknown-linux-gnu` | ✓ | ✓ | ✓ |
+| `x86_64-unknown-linux-gnu` (tier 1) | ✓ | ✓ | ✓ |
+| `x86_64-unknown-linux-musl` | ✓ | ✓ | ✗ |
+| `aarch64-apple-darwin` | ✓ | ✓ | ✗ |
+| `x86_64-apple-darwin` | ✓ | ✓ | ✗ |
 
-See the [CI matrix](https://github.com/tikv/jemallocator/blob/main/.github/workflows/main.yml) for the targets and Rust channels tested in CI.
-
-| Linux targets:                      | build     | run     | jemalloc     |
-|-------------------------------------|-----------|---------|--------------|
-| `aarch64-unknown-linux-gnu`         | ✓         | ✓       | ✗            |
-| `powerpc64le-unknown-linux-gnu`     | ✓         | ✓       | ✗            |
-| `x86_64-unknown-linux-gnu` (tier 1) | ✓         | ✓       | ✓            |
-| **MacOSX targets:**                 | **build** | **run** | **jemalloc** |
-| `aarch64-apple-darwin`              | ✓         | ✓       | ✗            |
-
-NetBSD is also supported outside the CI matrix ([#174](https://github.com/tikv/jemallocator/issues/174)).
+Supported platforms outside CI include `powerpc64le-unknown-linux-gnu` and
+[NetBSD](https://github.com/tikv/jemallocator/issues/174).
 
 ## Features
 
@@ -81,7 +77,7 @@ This crate provides following cargo feature flags:
 * `default` feature is `background_threads_runtime_support`.
 
 * The `tikv-jemallocator` crate re-exports the [features of the `tikv-jemalloc-sys`
-dependency](https://github.com/tikv/jemallocator/blob/master/jemalloc-sys/README.md#features).
+dependency](https://github.com/tikv/jemallocator/blob/main/jemalloc-sys/README.md#features).
 
 ## License
 
