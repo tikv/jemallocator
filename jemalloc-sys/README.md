@@ -78,7 +78,9 @@ This crate provides following cargo feature flags:
 
 * `debug` (configure `jemalloc` with `--enable-debug`): Enable assertions and
   validation code. This incurs a substantial performance hit, but is very useful
-  during application development.
+  during application development. With `debug` enabled, the bundled C library
+  follows the Cargo profile's optimization level. With `debug` disabled, the
+  build script raises level 0 to level 3 and preserves other levels.
 
 * `background_threads_runtime_support` (enabled by default): enables
   background-threads run-time support when building `jemalloc-sys` on some POSIX

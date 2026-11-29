@@ -5,7 +5,7 @@
 //! ```toml
 //! # Cargo.toml
 //! [dependencies]
-//! tikv-jemallocator-global = "0.7"
+//! tikv-jemallocator-global = "0.8"
 //! ```
 //!
 //! and `jemalloc` will be used as the `#[global_allocator]` on targets that
