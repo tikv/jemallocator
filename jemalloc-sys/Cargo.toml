@@ -1,6 +1,6 @@
 [package]
 name = "tikv-jemalloc-sys"
-version = "0.7.0+5.4.0-0-g7a34f18502e7b222724097cdcd499b437d189acc"
+version = "0.7.0+5.4.0-1-g27ab18cd0c6e61b78bd38b900d106509f257fd72"
 authors = [
     "Alex Crichton <alex@alexcrichton.com>",
     "Gonzalo Brito Gadeschi <gonzalobg88@gmail.com>",
@@ -18,7 +18,7 @@ description = """
 Rust FFI bindings to jemalloc
 """
 edition = "2018"
-rust-version = "1.71.0"
+rust-version = "1.72.0"
 
 [badges]
 codecov = { repository = "tikv/jemallocator" }
@@ -28,6 +28,7 @@ maintenance = { status = "actively-developed" }
 
 [lints.rust]
 unexpected_cfgs = { level = "allow", check-cfg = [
+    'cfg(jemalloc_bool_size, values("1", "4"))',
     'cfg(jemallocator_docs)',
     'cfg(prefixed)',
 ] }
@@ -36,7 +37,7 @@ unexpected_cfgs = { level = "allow", check-cfg = [
 libc = { version = "^0.2.8", default-features = false }
 
 [build-dependencies]
-cc = "^1.0.13"
+cc = "1.2.8"
 
 [features]
 default = ["background_threads_runtime_support"]

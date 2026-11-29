@@ -1,11 +1,27 @@
 # Unreleased
 
-- tikv-jemalloc-sys: always use prefixed symbols on AIX, as on Android,
-  DragonFly and Apple targets. libc's internal allocations there don't go
-  through a `malloc` defined in the program, so
-  `unprefixed_malloc_on_supported_platforms` mixed two allocators, and
-  `std::fs::canonicalize` crashed by freeing memory from libc's `realpath`
-  with jemalloc's `free`.
+- `tikv-jemalloc-sys` now uses prefixed symbols on AIX.
+- `tikv-jemallocator` replaces the legacy `Alloc` trait behind `alloc_trait`
+  with `core::alloc::Allocator` on Rust 1.100 or later. It supports zero-sized
+  layouts, reuses blocks for compatible same-class resizes, and attempts
+  in-place resizing across extent size classes. Failed growth preserves the
+  original block. See the
+  [macOS and Linux benchmark results](jemallocator/benches/allocator_comparison.md).
+- `tikv-jemalloc-sys` vendors TiKV jemalloc `5.4.x`, including the `mallocx` and
+  `dallocx` fast paths. Rust derives the default allocation alignment from the
+  target quantum and accepts overrides for custom builds. Cargo `links`
+  overrides can set `JEMALLOC_LG_QUANTUM` using `rustc-env`.
+- Raise the minimum supported Rust version to 1.72.0.
+- `tikv-jemalloc-ctl` adds typed mallctl names and MIBs and tightens input
+  validation. Custom handles require `unsafe` and `Name::new` returns a
+  `Result`. Typed handles support `&'static CStr` as a value type. Raw
+  string reads and updates return `&CStr`. `Name::mib()` infers the MIB
+  length from the allocator's lookup.
+- Raw string writes, `ThreadLocal::get`, and `profiling::prof_reset` now
+  require `unsafe`. `prof_reset` caps the sampling setting at a safe limit.
+- The stats printing APIs require `use_std`. `stats_print` omits general
+  configuration. Use the unsafe `stats_print_with_environment` for full
+  output. Runtime metrics require `stats` with the bundled jemalloc.
 - tikv-jemalloc-sys: the `background_threads` feature no longer puts
   `background_thread:true` into the default `malloc_conf` on targets that
   don't support background threads, which now include Apple targets. jemalloc
@@ -17,12 +33,8 @@
 - tikv-jemalloc-ctl: expose the `stats.pinned` mallctl added in jemalloc 5.4.0
   via `stats::pinned`.
 - Remove the dependency on the unmaintained `paste` crate:
-  - `tikv-jemalloc-ctl`: key-generation macros no longer derive
-    identifiers at compile time; `option!` takes the companion MIB
-    type name explicitly (`epoch epoch_mib[ str: ..., non_str: 1 ]
-    => u64 |`) together with the generated test name (`test:
-    epoch_read_write_update_test |`). Generated names and public
-    API are unchanged.
+  - `tikv-jemalloc-ctl`: key-generation macros take the companion MIB type
+    name explicitly.
   - the nightly-gated allocator benchmarks now use std's own
     successor mechanism, the unstable `macro_metavar_expr_concat`
     feature (`${ concat(prefix, $size, suffix) }`), replacing both
