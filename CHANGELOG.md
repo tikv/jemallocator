@@ -1,4 +1,4 @@
-# 0.8.0 - 2026-11-29
+# 0.8.0 - Unreleased
 
 - Raise the minimum supported Rust version to 1.72 (#201). The optional
   `alloc_trait` feature implements `core::alloc::Allocator` on Rust 1.100
@@ -13,9 +13,10 @@
 - Document NetBSD support (#204).
 - Match jemalloc's C boolean ABI on Windows (#202).
 - In `tikv-jemalloc-ctl`, constructing typed names and MIBs from raw input
-  requires `unsafe`. Raw string reads and updates return `&CStr`, and raw
-  string writes require `unsafe` (#201). Built-in `name()` returns `&CStr`
-  (#203).
+  requires `unsafe`. `Name::new` returns a `Result`, and `Name::mib()`
+  determines the MIB length from the key. Raw string reads and updates
+  return `&CStr`, and raw string writes require `unsafe` (#201). Built-in
+  `name()` returns `&CStr` (#203).
 - Add `thread::tcache_enabled` to control the calling thread's cache (#194).
 - Reading cached thread counters with `ThreadLocal::get` requires `unsafe`.
   Statistics printing requires `use_std`. Use the unsafe
