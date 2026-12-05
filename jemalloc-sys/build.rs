@@ -159,9 +159,15 @@ fn main() {
         println!("cargo:rustc-link-lib={}={}", kind, &stem[3..]);
         return;
     }
+    let debug = cfg!(feature = "debug");
+    let mut build = cc::Build::new();
+    // Keep the bundled allocator optimized in Cargo's default dev and test profiles.
+    if !debug && env::var("OPT_LEVEL").as_deref() == Ok("0") {
+        build.opt_level(3);
+    }
     // Disable -Wextra warnings - jemalloc doesn't compile free of warnings with
     // it enabled: https://github.com/jemalloc/jemalloc/issues/1196
-    let compiler = cc::Build::new().extra_warnings(false).get_compiler();
+    let compiler = build.extra_warnings(false).get_compiler();
     let cflags = compiler.cflags_env();
     let ldflags = read_and_watch_env("LDFLAGS")
         .map(OsString::from)
@@ -293,7 +299,7 @@ fn main() {
 
     cmd.arg("--with-private-namespace=_rjem_");
 
-    if env::var("CARGO_FEATURE_DEBUG").is_ok() {
+    if debug {
         info!("CARGO_FEATURE_DEBUG set");
         cmd.arg("--enable-debug");
     }
