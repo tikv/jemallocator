@@ -138,6 +138,10 @@ option! {
 impl tcache_enabled {
     /// Enables or disables the calling thread's tcache.
     ///
+    /// If jemalloc cannot allocate the tcache and `opt.abort` is false,
+    /// `write(true)` can return `Ok(())` while the tcache remains disabled.
+    /// Use [`Self::read`] to confirm that it was enabled.
+    ///
     /// # Safety
     ///
     /// Changing this setting can initialize or tear down the calling thread's
@@ -154,6 +158,9 @@ impl tcache_enabled {
 impl tcache_enabled_mib {
     /// Enables or disables the calling thread's tcache.
     ///
+    /// As with [`tcache_enabled::write`], `write(true)` can return `Ok(())`
+    /// while the tcache remains disabled. Use [`Self::read`] to confirm its state.
+    ///
     /// # Safety
     ///
     /// See [`tcache_enabled::write`].
@@ -161,6 +168,20 @@ impl tcache_enabled_mib {
         use crate::keys::Access;
         builtin_mib_ref!(self, bool).write(enabled)
     }
+}
+
+#[test]
+fn tcache_enabled_write_test() {
+    let mib = tcache_enabled::mib().unwrap();
+    let initial = tcache_enabled::read().unwrap();
+
+    // SAFETY: Both writes run before thread-local cleanup and outside allocator callbacks.
+    unsafe { tcache_enabled::write(!initial) }.unwrap();
+    let toggled = mib.read();
+    unsafe { mib.write(initial) }.unwrap();
+
+    assert_eq!(toggled.unwrap(), !initial);
+    assert_eq!(tcache_enabled::read().unwrap(), initial);
 }
 
 /// A thread-local pointer.
