@@ -341,11 +341,11 @@ impl_access!(
 
 // Keep these paths qualified so rustc links jemalloc before static libc
 // in musl test builds.
-fn bool_to_c(value: bool) -> tikv_jemalloc_sys::c_bool {
+pub(crate) fn bool_to_c(value: bool) -> tikv_jemalloc_sys::c_bool {
     tikv_jemalloc_sys::c_bool::from(value)
 }
 
-fn bool_from_c(value: tikv_jemalloc_sys::c_bool) -> bool {
+pub(crate) fn bool_from_c(value: tikv_jemalloc_sys::c_bool) -> bool {
     value != bool_to_c(false)
 }
 
