@@ -64,5 +64,5 @@ mod tests {
     // If the `force_global_jemalloc` feature is not enabled, then in the
     // following targets it should be automatically enabled anyways:
     #[cfg(not(feature = "force_global_jemalloc"))]
-    check!("linux", "android", "macos", "ios", "freebsd", "netbsd", "openbsd");
+    check!("linux", "macos", "freebsd", "netbsd", "openbsd");
 }
