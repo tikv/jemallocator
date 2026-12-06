@@ -1,6 +1,6 @@
 [package]
 name = "tikv-jemalloc-ctl"
-version = "0.7.0"
+version = "0.8.0"
 authors = [
     "Steven Fackler <sfackler@gmail.com>",
     "Gonzalo Brito Gadeschi <gonzalobg88@gmail.com>",
@@ -11,7 +11,6 @@ readme = "README.md"
 categories = ["memory-management", "api-bindings", "development-tools" ]
 keywords = ["allocator", "jemalloc"]
 repository = "https://github.com/tikv/jemallocator"
-homepage = "https://github.com/tikv/jemallocator"
 documentation = "https://docs.rs/tikv-jemalloc-ctl"
 description = """
 A safe wrapper over jemalloc's control and introspection APIs
@@ -26,11 +25,11 @@ is-it-maintained-open-issues = { repository = "tikv/jemallocator" }
 maintenance = { status = "actively-developed" }
 
 [dependencies]
-tikv-jemalloc-sys = { path = "../jemalloc-sys", version = "0.7.0" }
+tikv-jemalloc-sys = { path = "../jemalloc-sys", version = "0.8.0" }
 libc = { version = "0.2", default-features = false }
 
 [dev-dependencies]
-tikv-jemallocator = { path = "../jemallocator", version = "0.7.0" }
+tikv-jemallocator = { path = "../jemallocator", version = "0.8.0" }
 
 [[test]]
 name = "profiling_hooks"

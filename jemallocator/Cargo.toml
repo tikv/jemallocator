@@ -1,7 +1,7 @@
 [package]
 name = "tikv-jemallocator"
 # Make sure to update the version in the README as well:
-version = "0.7.0"
+version = "0.8.0"
 authors = [
     "Alex Crichton <alex@alexcrichton.com>",
     "Gonzalo Brito Gadeschi <gonzalobg88@gmail.com>",
@@ -14,8 +14,7 @@ readme = "README.md"
 keywords = ["allocator", "jemalloc"]
 categories = ["memory-management", "api-bindings"]
 repository = "https://github.com/tikv/jemallocator"
-homepage = "https://github.com/tikv/jemallocator"
-documentation = "https://docs.rs/jemallocator"
+documentation = "https://docs.rs/tikv-jemallocator"
 description = """
 A Rust allocator backed by jemalloc
 """
@@ -49,7 +48,7 @@ name = "roundtrip"
 required-features = ["nightly_bench"]
 
 [dependencies]
-tikv-jemalloc-sys = { path = "../jemalloc-sys", version = "0.7.0", default-features = false }
+tikv-jemalloc-sys = { path = "../jemalloc-sys", version = "0.8.0", default-features = false }
 libc = { version = "^0.2.8", default-features = false }
 
 [features]
@@ -62,7 +61,7 @@ profiling_libunwind = ["tikv-jemalloc-sys/profiling_libunwind", "profiling"]
 debug = ["tikv-jemalloc-sys/debug"]
 stats = ["tikv-jemalloc-sys/stats"]
 background_threads_runtime_support = ["tikv-jemalloc-sys/background_threads_runtime_support"]
-background_threads = ["tikv-jemalloc-sys/background_threads"]
+background_threads = ["background_threads_runtime_support", "tikv-jemalloc-sys/background_threads"]
 unprefixed_malloc_on_supported_platforms = ["tikv-jemalloc-sys/unprefixed_malloc_on_supported_platforms"]
 override_allocator_on_supported_platforms = [
     "unprefixed_malloc_on_supported_platforms",

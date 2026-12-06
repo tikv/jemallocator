@@ -1,6 +1,6 @@
 # jemalloc-sys - Rust bindings to the `jemalloc` C library
 
-[![Travis-CI Status]][travis] [![Latest Version]][crates.io] [![docs]][docs.rs]
+[![ci]][github actions] [![Latest Version]][crates.io] [![docs]][docs.rs]
 
 > Note: the Rust allocator API is implemented for `jemalloc` in the
 > [`tikv-jemallocator`](https://crates.io/crates/tikv-jemallocator) crate.
@@ -78,7 +78,11 @@ This crate provides following cargo feature flags:
 
 * `debug` (configure `jemalloc` with `--enable-debug`): Enable assertions and
   validation code. This incurs a substantial performance hit, but is very useful
-  during application development.
+  during application development. With `debug` enabled, the bundled C library
+  follows the Cargo profile's optimization level. With `debug` disabled, the
+  build script raises level 0 to level 3 and preserves other levels. Explicit
+  compiler flags take precedence. For example, `CFLAGS=-O0` disables C
+  optimization with GCC or Clang while keeping the debug assertions off.
 
 * `background_threads_runtime_support` (enabled by default): enables
   background-threads run-time support when building `jemalloc-sys` on some POSIX
@@ -263,9 +267,9 @@ Unless you explicitly state otherwise, any contribution intentionally submitted
 for inclusion in `tikv-jemalloc-sys` by you, as defined in the Apache-2.0 license,
 shall be dual licensed as above, without any additional terms or conditions.
 
-[travis]: https://travis-ci.com/tikv/jemallocator
-[Travis-CI Status]: https://travis-ci.com/tikv/jemallocator.svg?branch=master
-[Latest Version]: https://img.shields.io/crates/v/tikv-jemallocator.svg
-[crates.io]: https://crates.io/crates/tikv-jemallocator
-[docs]: https://docs.rs/tikv-jemallocator/badge.svg
-[docs.rs]: https://docs.rs/tikv-jemallocator/
+[ci]: https://github.com/tikv/jemallocator/actions/workflows/main.yml/badge.svg
+[github actions]: https://github.com/tikv/jemallocator/actions/workflows/main.yml
+[Latest Version]: https://img.shields.io/crates/v/tikv-jemalloc-sys.svg
+[crates.io]: https://crates.io/crates/tikv-jemalloc-sys
+[docs]: https://docs.rs/tikv-jemalloc-sys/badge.svg
+[docs.rs]: https://docs.rs/tikv-jemalloc-sys/

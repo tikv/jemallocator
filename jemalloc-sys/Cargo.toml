@@ -1,6 +1,6 @@
 [package]
 name = "tikv-jemalloc-sys"
-version = "0.7.0+5.4.0-1-g27ab18cd0c6e61b78bd38b900d106509f257fd72"
+version = "0.8.0+5.4.0-1-g27ab18cd0c6e61b78bd38b900d106509f257fd72"
 authors = [
     "Alex Crichton <alex@alexcrichton.com>",
     "Gonzalo Brito Gadeschi <gonzalobg88@gmail.com>",
@@ -11,8 +11,7 @@ links = "jemalloc"
 license = "MIT/Apache-2.0"
 readme = "README.md"
 repository = "https://github.com/tikv/jemallocator"
-homepage = "https://github.com/tikv/jemallocator"
-documentation = "https://docs.rs/tikv-jemallocator-sys"
+documentation = "https://docs.rs/tikv-jemalloc-sys"
 keywords = ["allocator", "jemalloc"]
 description = """
 Rust FFI bindings to jemalloc

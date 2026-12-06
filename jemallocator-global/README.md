@@ -1,8 +1,8 @@
 # jemallocator-global
 
-[![Travis-CI Status]][travis] [![Latest Version]][crates.io] [![docs]][docs.rs]
+[![ci]][github actions] [![Latest Version]][crates.io] [![docs]][docs.rs]
 
-> Sets `jemalloc` as the `#[global allocator]` on targets that support it.
+> Sets `jemalloc` as the `#[global_allocator]` on targets that support it.
 
 ## Documentation / usage
 
@@ -11,26 +11,29 @@ Add it as a dependency:
 ```toml
 # Cargo.toml
 [dependencies]
-tikv-jemallocator-global = "0.7"
+tikv-jemallocator-global = "0.8"
 ```
 
-and `jemalloc` will be used as the `#[global_allocator]` on targets that support
-it.
+Link the crate from your binary to select jemalloc on supported targets.
+
+```rust
+use tikv_jemallocator_global as _;
+```
 
 ## Cargo features
 
 * `force_global_jemalloc` (disabled by default): unconditionally sets `jemalloc`
   as the `#[global_allocator]`.
 
-[`tikv-jemallocator`]: https://github.com/tikv/jemallocator/
+[`tikv-jemallocator`]: https://github.com/tikv/jemallocator#platform-support
 
 ## Platform support 
 
-See [`jemallocator`]'s platform support.
+See the platform support for [`tikv-jemallocator`].
 
 ## Documentation
 
-For more information check out the [`jemallocator`] crate.
+See the [crate documentation][docs.rs].
 
 ## License
 
@@ -49,9 +52,9 @@ Unless you explicitly state otherwise, any contribution intentionally submitted
 for inclusion in `tikv-jemallocator-global` by you, as defined in the Apache-2.0 license,
 shall be dual licensed as above, without any additional terms or conditions.
 
-[travis]: https://travis-ci.com/tikv/jemallocator
-[Travis-CI Status]: https://travis-ci.com/tikv/jemallocator.svg?branch=master
-[Latest Version]: https://img.shields.io/crates/v/tikv-jemallocator.svg
-[crates.io]: https://crates.io/crates/tikv-jemallocator
-[docs]: https://docs.rs/tikv-jemallocator/badge.svg
-[docs.rs]: https://docs.rs/tikv-jemallocator/
+[ci]: https://github.com/tikv/jemallocator/actions/workflows/main.yml/badge.svg
+[github actions]: https://github.com/tikv/jemallocator/actions/workflows/main.yml
+[Latest Version]: https://img.shields.io/crates/v/tikv-jemallocator-global.svg
+[crates.io]: https://crates.io/crates/tikv-jemallocator-global
+[docs]: https://docs.rs/tikv-jemallocator-global/badge.svg
+[docs.rs]: https://docs.rs/tikv-jemallocator-global/
