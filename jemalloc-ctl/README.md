@@ -1,6 +1,6 @@
 # jemalloc-ctl
 
-[![Travis-CI Status]][travis] [![Latest Version]][crates.io] [![docs]][docs.rs]
+[![ci]][github actions] [![Latest Version]][crates.io] [![docs]][docs.rs]
 
 > A safe wrapper over `jemalloc`'s `mallctl*()` control and introspection APIs.
 
@@ -14,8 +14,13 @@ Supported on all platforms supported by the [`tikv-jemallocator`] crate.
 
 ## Example
 
-```no_run
+```toml
+[dependencies]
+tikv-jemalloc-ctl = { version = "0.8", features = ["stats"] }
+tikv-jemallocator = "0.8"
+```
 
+```rust
 use std::thread;
 use std::time::Duration;
 use tikv_jemalloc_ctl::{stats, epoch};
@@ -25,7 +30,7 @@ static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 fn main() {
     // Obtain a MIB for the `epoch`, `stats.allocated`, and
-    // `atats.resident` keys:
+    // `stats.resident` keys:
     let e = epoch::mib().unwrap();
     let allocated = stats::allocated::mib().unwrap();
     let resident = stats::resident::mib().unwrap();
@@ -62,9 +67,9 @@ for inclusion in `jemalloc-ctl` by you, as defined in the Apache-2.0 license,
 shall be dual licensed as above, without any additional terms or conditions.
 
 [`tikv-jemallocator`]: https://github.com/tikv/jemallocator
-[travis]: https://travis-ci.com/tikv/jemallocator
-[Travis-CI Status]: https://travis-ci.com/tikv/jemallocator.svg?branch=master
-[Latest Version]: https://img.shields.io/crates/v/tikv-jemallocator.svg
-[crates.io]: https://crates.io/crates/tikv-jemallocator
-[docs]: https://docs.rs/tikv-jemallocator/badge.svg
-[docs.rs]: https://docs.rs/tikv-jemallocator/
+[ci]: https://github.com/tikv/jemallocator/actions/workflows/main.yml/badge.svg
+[github actions]: https://github.com/tikv/jemallocator/actions/workflows/main.yml
+[Latest Version]: https://img.shields.io/crates/v/tikv-jemalloc-ctl.svg
+[crates.io]: https://crates.io/crates/tikv-jemalloc-ctl
+[docs]: https://docs.rs/tikv-jemalloc-ctl/badge.svg
+[docs.rs]: https://docs.rs/tikv-jemalloc-ctl/
