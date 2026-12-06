@@ -149,7 +149,18 @@ macro_rules! make_test {
             match stringify!($id) {
                 "background_thread" |
                 "max_background_threads"
-                    if cfg!(target_os = "macos") => return,
+                    if cfg!(any(target_vendor = "apple", windows)) => {
+                        let err = crate::Error::NOT_FOUND;
+                        let value = $test_val(<$ret_ty>::default());
+                        assert_eq!($id::read(), Err(err));
+                        assert_eq!($id::write(value), Err(err));
+                        assert_eq!($id::update(value), Err(err));
+                        let mib = $id::mib().unwrap();
+                        assert_eq!(mib.read(), Err(err));
+                        assert_eq!(mib.write(value), Err(err));
+                        assert_eq!(mib.update(value), Err(err));
+                        return;
+                    }
                 // Requires profiling to be enabled at runtime.
                 "prof_active" if cfg!(feature = "profiling") => return,
                 _ => (),

@@ -334,7 +334,11 @@ fn main() {
 
     cmd.arg(format!("--host={}", gnu_target(&target)));
     cmd.arg(format!("--build={}", gnu_target(&host)));
-    cmd.arg(format!("--prefix={}", out_dir.display()));
+    // The generated shell and Makefile rules need forward slashes on Windows.
+    let prefix = out_dir
+        .to_string_lossy()
+        .replace(std::path::MAIN_SEPARATOR, "/");
+    cmd.arg(format!("--prefix={prefix}"));
 
     run_and_log(&mut cmd, &build_dir.join("config.log"));
 
@@ -387,7 +391,8 @@ fn main() {
     // intrinsics that are libgcc specific (e.g. those intrinsics aren't present in
     // libcompiler-rt), so link that in to get that support.
     if target.contains("windows") {
-        println!("cargo:rustc-link-lib=static=jemalloc");
+        // MinGW and MSVC both install the static archive as jemalloc_s.lib.
+        println!("cargo:rustc-link-lib=static:+verbatim=jemalloc_s.lib");
     } else {
         println!("cargo:rustc-link-lib=static=jemalloc_pic");
     }

@@ -96,6 +96,30 @@ jobs:
         JEMALLOC_SYS_TEST_EXPECT_QUANTUM: '8'
         JEMALLOC_SYS_TEST_EXPECT_ALIGNMENT: '1'
       run: cargo test --target "$TARGET" -p tikv-jemallocator --features alloc_trait --test smoke --test allocator_api
+  test_windows_gnu:
+    name: x86_64-pc-windows-gnu (MinGW GCC)
+    runs-on: windows-latest
+    steps:
+    - run: git config --global core.autocrlf input
+    - uses: actions/checkout@v6
+      with:
+        submodules: true
+    - uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        path-type: inherit
+        install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make
+    - run: rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
+    - name: Run Rust tests with MinGW
+      shell: msys2 {0}
+      env:
+        TARGET: x86_64-pc-windows-gnu
+        NO_JEMALLOC_TESTS: 1
+        RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+        CC: gcc
+        CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: gcc
+      run: sh ci/run.sh
+
   test_bench:
     name: Benchmarks using x86_64-unknown-linux-gnu (nightly)
     runs-on: ubuntu-latest
