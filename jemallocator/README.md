@@ -59,7 +59,8 @@ The following table describes the supported platforms:
 * `jemalloc`: do `tikv-jemalloc`'s tests pass on the target?
 
 Tier 1 targets are tested on all Rust channels (stable, beta, and nightly). All
-other targets are only tested on Rust nightly.
+other targets listed below are tested on Rust nightly, except MinGW, which runs
+on stable Rust.
 
 | Linux targets:                      | build     | run     | jemalloc     |
 |-------------------------------------|-----------|---------|--------------|
@@ -68,6 +69,8 @@ other targets are only tested on Rust nightly.
 | `x86_64-unknown-linux-gnu` (tier 1) | ✓         | ✓       | ✓            |
 | **MacOSX targets:**                 | **build** | **run** | **jemalloc** |
 | `aarch64-apple-darwin`              | ✓         | ✓       | ✗            |
+| **Windows targets:**                | **build** | **run** | **jemalloc** |
+| `x86_64-pc-windows-gnu` (MinGW GCC) | ✓         | ✓       | ✗            |
 
 ## Features
 

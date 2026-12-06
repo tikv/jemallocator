@@ -23,4 +23,6 @@ pub static NO_BG_THREAD_TARGETS: &[&str] = &["apple", "windows"];
 // https://github.com/rust-lang/rust/commit/9f3de647326fbe50e0e283b9018ab7c41abccde3
 // https://github.com/rust-lang/rust/commit/ed015456a114ae907a36af80c06f81ea93182a24
 // https://www.ibm.com/support/knowledgecenter/en/ssw_aix_72/com.ibm.aix.genprogc/shared_object_runtime_linking.htm
-pub static NO_UNPREFIXED_MALLOC_TARGETS: &[&str] = &["android", "dragonfly", "apple", "aix"];
+// Windows DLLs keep using the CRT allocator even if the executable overrides malloc.
+pub static NO_UNPREFIXED_MALLOC_TARGETS: &[&str] =
+    &["android", "dragonfly", "apple", "aix", "windows"];

@@ -1,41 +1,58 @@
-union U {
-    x: &'static u8,
-    y: &'static libc::c_char,
+use std::{ffi::CStr, mem, ptr};
+
+#[cfg(not(windows))]
+#[test]
+fn malloc_conf_set_from_symbol() {
+    // SAFETY: the NUL-terminated byte string has static storage and c_char alignment.
+    #[cfg_attr(prefixed, export_name = "_rjem_malloc_conf")]
+    #[cfg_attr(not(prefixed), export_name = "malloc_conf")]
+    static MALLOC_CONF: Option<&libc::c_char> =
+        Some(unsafe { &*b"stats_print_opts:mdal\0".as_ptr().cast() });
+
+    let config = unsafe { tikv_jemalloc_sys::malloc_conf }.unwrap();
+    assert!(ptr::eq(config, MALLOC_CONF.unwrap()));
+    assert_stats_print_opts();
 }
 
-#[allow(non_upper_case_globals)]
-#[cfg_attr(prefixed, export_name = "_rjem_malloc_conf")]
-#[cfg_attr(not(prefixed), no_mangle)]
-pub static malloc_conf: Option<&'static libc::c_char> = Some(unsafe {
-    U {
-        x: &b"stats_print_opts:mdal\0"[0],
-    }
-    .y
-});
-
+#[cfg(windows)]
 #[test]
-fn malloc_conf_set() {
-    unsafe {
-        assert_eq!(tikv_jemalloc_sys::malloc_conf, malloc_conf);
+fn malloc_conf_set_from_env() {
+    const CONFIG: &str = "stats_print_opts:mdal";
+    let name = if cfg!(prefixed) {
+        "_RJEM_MALLOC_CONF"
+    } else {
+        "MALLOC_CONF"
+    };
 
-        let mut ptr: *const libc::c_char = std::ptr::null();
-        let mut ptr_len: libc::size_t = std::mem::size_of::<*const libc::c_char>() as libc::size_t;
-        let r = tikv_jemalloc_sys::mallctl(
-            &b"opt.stats_print_opts\0"[0] as *const _ as *const libc::c_char,
-            &mut ptr as *mut *const _ as *mut libc::c_void,
-            &mut ptr_len as *mut _,
-            std::ptr::null_mut(),
-            0,
-        );
-        assert_eq!(r, 0);
-        assert!(!ptr.is_null());
-
-        let s = std::ffi::CStr::from_ptr(ptr).to_string_lossy().into_owned();
-        assert!(
-            s.contains("mdal"),
-            "opt.stats_print_opts: \"{}\" (len = {})",
-            s,
-            s.len()
-        );
+    if std::env::var(name).as_deref() == Ok(CONFIG) {
+        assert_stats_print_opts();
+        return;
     }
+
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", stringify!(malloc_conf_set_from_env)])
+        .env(name, CONFIG)
+        .status()
+        .unwrap();
+    assert!(status.success(), "child test failed with {}", status);
+}
+
+fn assert_stats_print_opts() {
+    let mut opts: *const libc::c_char = ptr::null();
+    let mut len = mem::size_of_val(&opts);
+    // SAFETY: opt.stats_print_opts returns a const char pointer.
+    let result = unsafe {
+        tikv_jemalloc_sys::mallctl(
+            b"opt.stats_print_opts\0".as_ptr().cast(),
+            (&mut opts as *mut *const libc::c_char).cast(),
+            &mut len,
+            ptr::null_mut(),
+            0,
+        )
+    };
+    assert_eq!(result, 0);
+    assert!(!opts.is_null());
+    // SAFETY: a successful read returns jemalloc's NUL-terminated options string.
+    let opts = unsafe { CStr::from_ptr(opts) }.to_str().unwrap();
+    assert!(opts.contains("mdal"), "opt.stats_print_opts = {:?}", opts);
 }

@@ -387,7 +387,8 @@ fn main() {
     // intrinsics that are libgcc specific (e.g. those intrinsics aren't present in
     // libcompiler-rt), so link that in to get that support.
     if target.contains("windows") {
-        println!("cargo:rustc-link-lib=static=jemalloc");
+        // MinGW and MSVC both install the static archive as jemalloc_s.lib.
+        println!("cargo:rustc-link-lib=static:+verbatim=jemalloc_s.lib");
     } else {
         println!("cargo:rustc-link-lib=static=jemalloc_pic");
     }

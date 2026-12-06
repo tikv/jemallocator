@@ -2,6 +2,11 @@
 
 - `tikv-jemalloc-ctl` adds `thread::tcache_enabled`.
 - `tikv-jemalloc-sys` now uses prefixed symbols on AIX.
+- On Windows, bundled jemalloc keeps the `_rjem_` prefix when either allocator
+  override feature is enabled. DLLs can import `malloc` and `free` from the CRT.
+  Windows builds now link the installed static archive `jemalloc_s.lib` directly.
+- `tikv-jemalloc-ctl` exposes `Error::NOT_FOUND` for unavailable controls,
+  including the background-thread controls on Apple and Windows.
 - `tikv-jemallocator` replaces the legacy `Alloc` trait behind `alloc_trait`
   with `core::alloc::Allocator` on Rust 1.100 or later. It supports zero-sized
   layouts, reuses blocks for compatible same-class resizes, and attempts

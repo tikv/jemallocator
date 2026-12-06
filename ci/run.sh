@@ -87,6 +87,8 @@ fi
 case "$TARGET" in
     "i686-unknown-linux-musl") ;;
     "x86_64-unknown-linux-musl") ;;
+    # Windows DLLs use the CRT allocator and jemalloc keeps its prefix.
+    *-windows-gnu) ;;
     *)
         cargo run --target "${TARGET}" \
             -p test-dylib \
