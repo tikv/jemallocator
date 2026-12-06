@@ -36,6 +36,8 @@
   remain off by default on unsupported targets (#191).
 - Use prefixed symbols on AIX (#197), fix static linking on RISC-V (#180),
   and match jemalloc's C boolean ABI on Windows (#202).
+- Link the bundled `jemalloc_s.lib` directly on Windows and keep the `_rjem_`
+  prefix when either allocator override feature is enabled (#207).
 - Document NetBSD support outside CI (#204).
 - Remove the `paste` dependency (#189).
 

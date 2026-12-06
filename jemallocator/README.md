@@ -62,6 +62,7 @@ covers these targets. The test columns show which suites CI runs.
 | `x86_64-unknown-linux-musl` | ✓ | ✓ | ✗ |
 | `aarch64-apple-darwin` | ✓ | ✓ | ✗ |
 | `x86_64-apple-darwin` | ✓ | ✓ | ✗ |
+| `x86_64-pc-windows-gnu` (MinGW GCC) | ✓ | ✓ | ✗ |
 
 Supported platforms outside CI include `powerpc64le-unknown-linux-gnu` and
 [NetBSD](https://github.com/tikv/jemallocator/issues/174).

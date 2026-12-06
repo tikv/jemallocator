@@ -107,6 +107,8 @@ This crate provides following cargo feature flags:
   libc. This usually causes C, Objective-C and C++ code linked in the same
   program to use `jemalloc` as well. On some platforms prefixes are always used
   because unprefixing is known to cause segfaults due to allocator mismatches.
+  Windows keeps the `_rjem_` prefix even with either override feature enabled,
+  since DLLs can import `malloc` and `free` directly from the C runtime.
 
 * `override_allocator_on_supported_platforms`: override the system allocator,
   even outside Rust code.
