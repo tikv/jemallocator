@@ -284,15 +284,21 @@ unsafe impl Allocator for Jemalloc {
 #[cfg(test)]
 #[test]
 fn resize_gate_uses_the_configured_extent_boundary() {
-    use tikv_jemalloc_ctl::raw;
-
-    let first_extent: usize = unsafe { raw::read(b"arenas.lextent.0.size\0") }.unwrap();
-    let nbins: libc::c_uint = unsafe { raw::read(b"arenas.nbins\0") }.unwrap();
-    let mut bin_size_mib = [0; 4];
-    raw::name_to_mib(b"arenas.bin.0.size\0", &mut bin_size_mib).unwrap();
-    bin_size_mib[2] = nbins as usize - 1;
-    let last_slab: usize = unsafe { raw::read_mib(&bin_size_mib) }.unwrap();
-
-    assert!(!cross_class_settle_supported(last_slab));
+    let mut first_extent = 0usize;
+    let mut len = core::mem::size_of_val(&first_extent);
+    // SAFETY: arenas.lextent.0.size writes one size_t into the output buffer.
+    let status = unsafe {
+        ffi::mallctl(
+            b"arenas.lextent.0.size\0".as_ptr().cast(),
+            ptr::addr_of_mut!(first_extent).cast(),
+            &mut len,
+            ptr::null_mut(),
+            0,
+        )
+    };
+    assert_eq!(status, 0);
+    assert_eq!(len, core::mem::size_of_val(&first_extent));
+    assert!(first_extent > 1);
+    assert!(!cross_class_settle_supported(first_extent - 1));
     assert!(cross_class_settle_supported(first_extent));
 }

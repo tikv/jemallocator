@@ -80,7 +80,7 @@ cargo test --target "${TARGET}" \
 if [ "${ALLOC_TRAIT_TESTS:-}" = "1" ]
 then
     JEMALLOC_SYS_TEST_EXPECT_ALIGNMENT=16 \
-        cargo test --target "${TARGET}" -p tikv-jemallocator --features alloc_trait
+        cargo test --target "${TARGET}" -p tikv-jemallocator -p jemallocator-tests --features alloc_trait
 fi
 
 # Test that overriding works in dylibs.
