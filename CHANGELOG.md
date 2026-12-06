@@ -5,7 +5,9 @@
   and later (#188).
 - Update bundled jemalloc to 5.4.0 (#185). The bundled fork includes fast paths
   for `mallocx` and `dallocx`. Honor the target's allocation alignment and
-  custom jemalloc quantum settings (#188).
+  custom jemalloc quantum settings (#188). In 5.4.0, `malloc_conf` silently
+  ignores [seven retired tcache settings](https://github.com/tikv/jemalloc/blob/27ab18cd0c6e61b78bd38b900d106509f257fd72/ChangeLog#L33-L41),
+  including `tcache_nslots_small_max`, and their `opt.*` queries return `ENOENT`.
 - Build bundled jemalloc at optimization level 3 when Cargo selects level 0
   and the `debug` feature is disabled (#204).
 - Omit debug information from bundled jemalloc on GCC and Clang when the
