@@ -132,6 +132,7 @@ option! {
 option! {
     background_thread background_thread_mib[ name: b"background_thread\0" ] => bool |
     ops: r,w,u |
+    #[cfg(not(any(target_vendor = "apple", windows)))]
     test: background_thread_read_write_update_test |
     docs:
     /// State of internal background worker threads.
@@ -167,6 +168,7 @@ option! {
 option! {
     max_background_threads max_background_threads_mib[ name: b"max_background_threads\0" ] => libc::size_t |
     ops: r, w, u |
+    #[cfg(not(any(target_vendor = "apple", windows)))]
     test: max_background_threads_read_write_update_test |
     docs:
     /// Maximum number of background threads that will be created.

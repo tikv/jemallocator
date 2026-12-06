@@ -136,12 +136,7 @@ macro_rules! u {
 macro_rules! make_test {
     ($id:ident, $ret_ty:ty, $test_fn:ident, ()) => {};
     ($id:ident, $ret_ty:ty, (), ($($ops:ident),*)) => {};
-    (background_thread, $ret_ty:ty, $test_fn:ident, (r, w, u)) => {
-        #[cfg(not(any(target_vendor = "apple", windows)))]
-        make_test!(background_thread, $ret_ty, $test_fn, |_| false, r, w, u);
-    };
     (max_background_threads, $ret_ty:ty, $test_fn:ident, ($($ops:ident),+)) => {
-        #[cfg(not(any(target_vendor = "apple", windows)))]
         make_test!(max_background_threads, $ret_ty, $test_fn, |_| 1, $($ops),+);
     };
     ($id:ident, $ret_ty:ty, $test_fn:ident, ($($ops:ident),+)) => {
@@ -201,6 +196,7 @@ macro_rules! make_test {
 macro_rules! option {
     ($id:ident $mib_id:ident [ name: $byte_string:expr ] => $ret_ty:ty |
      ops: $($ops:ident),* |
+     $(#[$test_attr:meta])*
      test: $test_fn:tt |
      docs:
      $(#[$doc:meta])*
@@ -216,6 +212,7 @@ macro_rules! option {
             $ops!($id, $mib_id => $ret_ty);
         )*
 
+        $(#[$test_attr])*
         make_test!($id, $ret_ty, $test_fn, ($($ops),*));
     };
 }
