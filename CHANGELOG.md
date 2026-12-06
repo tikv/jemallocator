@@ -1,34 +1,42 @@
-# 0.8.0 - 2026-12-01
+# 0.8.0
 
-- Raise the minimum supported Rust version to 1.72 (#201). The optional
-  `alloc_trait` feature implements `core::alloc::Allocator` on Rust 1.100
-  and later (#188).
-- Update bundled jemalloc to 5.4.0 (#185). The bundled fork includes fast paths
-  for `mallocx` and `dallocx`. Honor the target's allocation alignment and
-  custom jemalloc quantum settings (#188). In 5.4.0, `malloc_conf` silently
-  ignores [seven retired tcache settings](https://github.com/tikv/jemalloc/blob/27ab18cd0c6e61b78bd38b900d106509f257fd72/ChangeLog#L33-L41),
-  including `tcache_nslots_small_max`, and their `opt.*` queries return `ENOENT`.
-- Build bundled jemalloc at optimization level 3 when Cargo selects level 0
-  and the `debug` feature is disabled (#204).
-- Omit debug information from bundled jemalloc on GCC and Clang when the
-  Cargo profile disables it. Explicit `CFLAGS` take precedence (#204, #205).
-- Use prefixed symbols on AIX (#197), fix static linking on RISC-V (#180),
-  and skip the background-thread default on unsupported targets (#191).
-- Document NetBSD support (#204).
-- Match jemalloc's C boolean ABI on Windows (#202).
+## Upgrade notes
+
+- The minimum supported Rust version is 1.72 (#201). The optional `alloc_trait`
+  feature implements `core::alloc::Allocator` on Rust 1.100 and later (#188).
+- Bundled jemalloc is now 5.4.0 (#185). It silently ignores seven retired
+  `malloc_conf` settings, including `tcache_nslots_small_max`. The corresponding
+  `opt.*` queries return `ENOENT`. [Full list in the jemalloc ChangeLog](https://github.com/tikv/jemalloc/blob/27ab18cd0c6e61b78bd38b900d106509f257fd72/ChangeLog#L33-L41).
 - In `tikv-jemalloc-ctl`, constructing typed names and MIBs from raw input
-  requires `unsafe`. `Name::new` returns a `Result`, and `Name::mib()`
-  determines the MIB length from the key. Raw string reads and updates
-  return `&CStr`, and raw string writes require `unsafe` (#201). Built-in
-  `name()` returns `&CStr` (#203).
+  now requires `unsafe`. `Name::new` returns a `Result`, and `Name::mib()`
+  determines the MIB length from the key. Raw string reads, raw string updates,
+  and built-in `name()` accessors return `&CStr`. Raw string writes require
+  `unsafe` (#201, #203).
+- `ThreadLocal::get` and `prof_reset` now require `unsafe`. Statistics printing
+  requires `use_std`. For full output, use the unsafe `stats_print_with_environment`
+  function and enable `stats` for runtime metrics (#201).
+
+## Allocator and control APIs
+
+- Bundled jemalloc includes fast paths for `mallocx` and `dallocx` (#185).
+  The allocator honors the target's allocation alignment and custom jemalloc
+  quantum settings (#188).
 - Add `thread::tcache_enabled` to control the calling thread's cache (#194).
-- Reading cached thread counters with `ThreadLocal::get` requires `unsafe`.
-  Statistics printing requires `use_std`. Use the unsafe
-  `stats_print_with_environment` for full output and enable `stats` for
-  runtime metrics (#201).
-- Expose pinned allocation flags and `stats::pinned` (#187), profiling controls
-  and experimental profiling hooks (#172). Resetting profiling with
-  `prof_reset` requires `unsafe` (#201).
+- Expose pinned allocation flags and `stats::pinned` (#187), along with
+  profiling controls and experimental profiling hooks (#172).
+
+## Build and platform support
+
+- When Cargo selects optimization level 0 and the allocator's `debug` feature
+  is off, build bundled jemalloc at level 3. On GCC and Clang, omit debug
+  information when the Cargo profile disables it. Explicit `CFLAGS` take
+  precedence (#204, #205).
+- Enabling `background_threads` also enables the allocator's
+  `background_threads_runtime_support` feature (#204). Background threads
+  remain off by default on unsupported targets (#191).
+- Use prefixed symbols on AIX (#197), fix static linking on RISC-V (#180),
+  and match jemalloc's C boolean ABI on Windows (#202).
+- Document NetBSD support outside CI (#204).
 - Remove the `paste` dependency (#189).
 
 # jemalloc-sys 0.7.1 - 2026-05-25
