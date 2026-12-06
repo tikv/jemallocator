@@ -1,31 +1,29 @@
-//! Test enabling / disabling background threads at run-time if the
-//! library was compiled with background thread run-time support.
+//! Check that Jemalloc reads the executable's malloc_conf at startup.
 #![cfg(feature = "background_threads_runtime_support")]
-#![cfg(not(feature = "unprefixed_malloc_on_supported_platforms"))]
+// jemalloc reads malloc_conf before the test harness starts, so gate its exports too.
+#![cfg(not(any(target_vendor = "apple", windows)))]
+
+#[path = "support/mallctl.rs"]
+mod mallctl;
 
 use tikv_jemallocator::Jemalloc;
 
 #[global_allocator]
 static A: Jemalloc = Jemalloc;
 
-union U {
-    x: &'static u8,
-    y: &'static libc::c_char,
-}
+// SAFETY: the NUL-terminated byte string has static storage and c_char alignment.
+const CONF: &libc::c_char = unsafe { &*b"background_thread:true\0".as_ptr().cast() };
 
-// Even if background threads are not enabled at run-time by default
-// at configuration time, this enables them.
-#[allow(non_upper_case_globals)]
+// The linked jemalloc reads one of these two symbols before the test runs.
+// Its prefix can be selected by jemalloc-sys independently of this crate's features.
 #[export_name = "_rjem_malloc_conf"]
-pub static malloc_conf: Option<&'static libc::c_char> = Some(unsafe {
-    U {
-        x: &b"background_thread:true\0"[0],
-    }
-    .y
-});
+static PREFIXED_MALLOC_CONF: Option<&libc::c_char> = Some(CONF);
+#[export_name = "malloc_conf"]
+static MALLOC_CONF: Option<&libc::c_char> = Some(CONF);
 
 #[test]
 fn background_threads_enabled() {
-    // Background threads are unconditionally enabled at run-time by default.
-    assert!(tikv_jemalloc_ctl::opt::background_thread::read().unwrap(),);
+    // SAFETY: opt.background_thread returns a jemalloc C boolean.
+    let enabled: tikv_jemalloc_sys::c_bool = unsafe { mallctl::read(b"opt.background_thread\0") };
+    assert_ne!(enabled, tikv_jemalloc_sys::c_bool::from(false));
 }

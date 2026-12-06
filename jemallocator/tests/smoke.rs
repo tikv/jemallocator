@@ -1,3 +1,6 @@
+#[path = "support/mallctl.rs"]
+mod mallctl;
+
 use std::alloc::{GlobalAlloc, Layout};
 use tikv_jemallocator::Jemalloc;
 
@@ -7,6 +10,16 @@ static A: Jemalloc = Jemalloc;
 #[test]
 fn smoke() {
     let _a: Vec<i32> = (0..3).collect();
+}
+
+#[test]
+fn global_alloc_roundtrip() {
+    let layout = Layout::from_size_align(100, 8).unwrap();
+    unsafe {
+        let ptr = Jemalloc.alloc(layout);
+        assert!(!ptr.is_null());
+        Jemalloc.dealloc(ptr, layout);
+    }
 }
 
 /// https://github.com/rust-lang/rust/issues/45955
@@ -44,7 +57,8 @@ fn overaligned() {
 fn aligned_allocations_in_distinct_slots() {
     let layout = Layout::from_size_align(24, 16).unwrap();
     unsafe {
-        let quantum: usize = tikv_jemalloc_ctl::raw::read(b"arenas.quantum\0").unwrap();
+        // arenas.quantum returns a size_t.
+        let quantum: usize = mallctl::read(b"arenas.quantum\0");
         assert!(tikv_jemalloc_sys::MALLOC_ALIGNMENT <= quantum);
         if let Ok(expected) = std::env::var("JEMALLOC_SYS_TEST_EXPECT_QUANTUM") {
             assert_eq!(quantum, expected.parse::<usize>().unwrap());
