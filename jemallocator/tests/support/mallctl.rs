@@ -1,11 +1,11 @@
-use std::{ffi::CStr, mem::MaybeUninit, ptr};
+use core::{ffi::CStr, mem::MaybeUninit, ptr};
 
 /// # Safety
 /// The named mallctl must return a value of type `T`.
 pub unsafe fn read<T: Copy>(name: &[u8]) -> T {
     let name = CStr::from_bytes_with_nul(name).unwrap();
     let mut value = MaybeUninit::<T>::uninit();
-    let mut len = std::mem::size_of::<T>();
+    let mut len = core::mem::size_of::<T>();
     let status = unsafe {
         tikv_jemalloc_sys::mallctl(
             name.as_ptr(),
@@ -16,6 +16,6 @@ pub unsafe fn read<T: Copy>(name: &[u8]) -> T {
         )
     };
     assert_eq!(status, 0, "mallctl({:?}) failed", name);
-    assert_eq!(len, std::mem::size_of::<T>());
+    assert_eq!(len, core::mem::size_of::<T>());
     unsafe { value.assume_init() }
 }

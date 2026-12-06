@@ -282,23 +282,13 @@ unsafe impl Allocator for Jemalloc {
 }
 
 #[cfg(test)]
+#[path = "../tests/support/size_classes.rs"]
+mod size_classes;
+
 #[test]
 fn resize_gate_uses_the_configured_extent_boundary() {
-    let mut first_extent = 0usize;
-    let mut len = core::mem::size_of_val(&first_extent);
-    // SAFETY: arenas.lextent.0.size writes one size_t into the output buffer.
-    let status = unsafe {
-        ffi::mallctl(
-            b"arenas.lextent.0.size\0".as_ptr().cast(),
-            ptr::addr_of_mut!(first_extent).cast(),
-            &mut len,
-            ptr::null_mut(),
-            0,
-        )
-    };
-    assert_eq!(status, 0);
-    assert_eq!(len, core::mem::size_of_val(&first_extent));
-    assert!(first_extent > 1);
-    assert!(!cross_class_settle_supported(first_extent - 1));
+    let last_slab = size_classes::last_slab_size();
+    let first_extent = size_classes::first_extent_size();
+    assert!(!cross_class_settle_supported(last_slab));
     assert!(cross_class_settle_supported(first_extent));
 }

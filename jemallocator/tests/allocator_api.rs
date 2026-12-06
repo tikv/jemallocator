@@ -5,8 +5,8 @@
 
 #![cfg(feature = "alloc_trait")]
 
-#[path = "support/mallctl.rs"]
-mod mallctl;
+#[path = "support/size_classes.rs"]
+mod size_classes;
 
 use core::alloc::{Allocator, Layout};
 use core::ptr::NonNull;
@@ -419,14 +419,9 @@ fn large_growth_preserves_prefix_and_stays_consistent() {
     }
 }
 
-fn first_extent_size() -> usize {
-    // SAFETY: arenas.lextent.0.size returns a size_t.
-    unsafe { mallctl::read(b"arenas.lextent.0.size\0") }
-}
-
 #[test]
 fn shrink_to_first_extent_class_preserves_contents() {
-    let narrow = layout(first_extent_size(), 1);
+    let narrow = layout(size_classes::first_extent_size(), 1);
     let wide = layout(narrow.size() * 2, 1);
     unsafe {
         let block = A.allocate(wide).unwrap();
@@ -447,11 +442,8 @@ fn shrink_to_first_extent_class_preserves_contents() {
 /// slab/extent, and extent/extent (where settling stays attempted).
 #[test]
 fn cross_class_resizes_stay_consistent_under_settle_gate() {
-    let first_extent = first_extent_size();
-    // SAFETY: arenas.nbins returns an unsigned, and arenas.bin.<i>.size a size_t.
-    let nbins: libc::c_uint = unsafe { mallctl::read(b"arenas.nbins\0") };
-    let last_bin = format!("arenas.bin.{}.size\0", nbins - 1);
-    let last_slab: usize = unsafe { mallctl::read(last_bin.as_bytes()) };
+    let first_extent = size_classes::first_extent_size();
+    let last_slab = size_classes::last_slab_size();
     assert!(last_slab < first_extent);
 
     for &(lo, hi, cycles) in &[
