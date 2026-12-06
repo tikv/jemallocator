@@ -1,4 +1,4 @@
-# 0.8.0 - Unreleased
+# 0.8.0 - 2026-12-01
 
 - Raise the minimum supported Rust version to 1.72 (#201). The optional
   `alloc_trait` feature implements `core::alloc::Allocator` on Rust 1.100
