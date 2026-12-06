@@ -168,7 +168,14 @@ fn main() {
     // Disable -Wextra warnings - jemalloc doesn't compile free of warnings with
     // it enabled: https://github.com/jemalloc/jemalloc/issues/1196
     let compiler = build.extra_warnings(false).get_compiler();
-    let cflags = compiler.cflags_env();
+    let mut cflags = OsString::new();
+    if (compiler.is_like_gnu() || compiler.is_like_clang())
+        && matches!(env::var("DEBUG").as_deref(), Ok("false" | "0" | "none"))
+    {
+        // Override configure's -g3, while letting explicit CFLAGS take precedence.
+        cflags.push("-g0 ");
+    }
+    cflags.push(compiler.cflags_env());
     let ldflags = read_and_watch_env("LDFLAGS")
         .map(OsString::from)
         .unwrap_or_default();

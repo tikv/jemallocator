@@ -83,6 +83,9 @@ This crate provides following cargo feature flags:
   build script raises level 0 to level 3 and preserves other levels. Explicit
   compiler flags take precedence. For example, `CFLAGS=-O0` disables C
   optimization with GCC or Clang while keeping the debug assertions off.
+  Independently of this feature, a Cargo profile with `debug = 0` disables
+  debug information for bundled jemalloc on GCC and Clang. An explicit
+  `CFLAGS=-g3` can enable it again.
 
 * `background_threads_runtime_support` (enabled by default): enables
   background-threads run-time support when building `jemalloc-sys` on some POSIX

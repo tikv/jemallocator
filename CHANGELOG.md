@@ -8,6 +8,8 @@
   custom jemalloc quantum settings (#188).
 - Build bundled jemalloc at optimization level 3 when Cargo selects level 0
   and the `debug` feature is disabled (#204).
+- Omit debug information from bundled jemalloc on GCC and Clang when the
+  Cargo profile disables it. Explicit `CFLAGS` take precedence (#204, #205).
 - Use prefixed symbols on AIX (#197), fix static linking on RISC-V (#180),
   and skip the background-thread default on unsupported targets (#191).
 - Document NetBSD support (#204).
