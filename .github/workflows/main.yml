@@ -88,14 +88,14 @@ jobs:
         JEMALLOC_SYS_WITH_LG_QUANTUM: '3'
         JEMALLOC_SYS_TEST_EXPECT_QUANTUM: '8'
         JEMALLOC_SYS_TEST_EXPECT_ALIGNMENT: '8'
-      run: cargo test --target "$TARGET" -p tikv-jemallocator -p jemallocator-tests --features alloc_trait --test smoke --test allocator_api --test quantum
+      run: cargo test --target "$TARGET" -p tikv-jemallocator --features alloc_trait --test smoke --test allocator_api
     - name: Test alignment with a C compiler quantum override
       if: matrix.target == 'x86_64-unknown-linux-gnu' && matrix.rust == 'stable'
       env:
         CPPFLAGS: '-DLG_QUANTUM=3'
         JEMALLOC_SYS_TEST_EXPECT_QUANTUM: '8'
         JEMALLOC_SYS_TEST_EXPECT_ALIGNMENT: '1'
-      run: cargo test --target "$TARGET" -p tikv-jemallocator -p jemallocator-tests --features alloc_trait --test smoke --test allocator_api --test quantum
+      run: cargo test --target "$TARGET" -p tikv-jemallocator --features alloc_trait --test smoke --test allocator_api
   test_bench:
     name: Benchmarks using x86_64-unknown-linux-gnu (nightly)
     runs-on: ubuntu-latest

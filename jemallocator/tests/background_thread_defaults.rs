@@ -1,5 +1,8 @@
 //! Test background threads run-time default settings.
 
+#[path = "support/mallctl.rs"]
+mod mallctl;
+
 use tikv_jemallocator::Jemalloc;
 
 #[global_allocator]
@@ -7,7 +10,9 @@ static A: Jemalloc = Jemalloc;
 
 // Returns true if background threads are enabled.
 fn background_threads() -> bool {
-    tikv_jemalloc_ctl::opt::background_thread::read().unwrap()
+    // SAFETY: opt.background_thread returns a jemalloc C boolean.
+    let enabled: tikv_jemalloc_sys::c_bool = unsafe { mallctl::read(b"opt.background_thread\0") };
+    enabled != tikv_jemalloc_sys::c_bool::from(false)
 }
 
 #[test]

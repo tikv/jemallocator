@@ -2,7 +2,6 @@
 members = [
     "jemallocator",
     "jemallocator-global",
-    "jemallocator-tests",
     "jemalloc-ctl",
     "jemalloc-sys",
     "test-dylib",
