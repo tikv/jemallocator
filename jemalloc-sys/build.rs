@@ -161,7 +161,22 @@ fn main() {
     }
     // Disable -Wextra warnings - jemalloc doesn't compile free of warnings with
     // it enabled: https://github.com/jemalloc/jemalloc/issues/1196
-    let compiler = cc::Build::new().extra_warnings(false).get_compiler();
+    let mut cc = cc::Build::new();
+    cc.extra_warnings(false);
+    let compiler = cc.get_compiler();
+
+    // jemalloc unconditionally enables -g3 in its configure script:
+    // https://github.com/jemalloc/jemalloc/blob/efcb1ab679c3c1698d872e70a258735b17e97858/configure.ac#L300
+    // This means that we build jemalloc with debuginfo, which bloats the target directory size
+    // and makes its compilation slower.
+    // It is doubtful that anyone would need to debug jemalloc itself when building this crate,
+    // so we override that default with -g0, to disable the debuginfo.
+    if compiler.is_like_gnu() || compiler.is_like_clang() {
+        cc.flag_if_supported("-g0");
+    }
+
+    let compiler = cc.get_compiler();
+
     let cflags = compiler.cflags_env();
     let ldflags = read_and_watch_env("LDFLAGS")
         .map(OsString::from)
