@@ -119,10 +119,11 @@ jobs:
         cargo package --no-verify -p tikv-jemalloc-sys -p tikv-jemallocator -p tikv-jemalloc-ctl
         tar -xzf target/package/tikv-jemallocator-*.crate -C "$RUNNER_TEMP"
         # Use this revision's sys crate even if crates.io has a newer patch release.
-        sys_id=$(cargo pkgid -p tikv-jemalloc-sys)
+        sys_version=$(cargo metadata --no-deps --format-version 1 |
+          jq -r '.packages[] | select(.name == "tikv-jemalloc-sys").version')
         sys_patch="patch.crates-io.tikv-jemalloc-sys.path='$PWD/jemalloc-sys'"
         cd "$RUNNER_TEMP"/tikv-jemallocator-*/
-        cargo --config "$sys_patch" update -p tikv-jemalloc-sys --precise "${sys_id##*@}"
+        cargo --config "$sys_patch" update -p tikv-jemalloc-sys --precise "$sys_version"
         cargo --config "$sys_patch" test --features alloc_trait,stats
     - run: cargo clippy -p tikv-jemalloc-sys -- -D clippy::all
     - run: cargo clippy -p tikv-jemallocator -- -D clippy::all
