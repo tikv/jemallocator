@@ -132,7 +132,6 @@ option! {
 option! {
     background_thread background_thread_mib[ name: b"background_thread\0" ] => bool |
     ops: r,w,u |
-    #[cfg(not(any(target_vendor = "apple", windows)))]
     test: background_thread_read_write_update_test |
     docs:
     /// State of internal background worker threads.
@@ -140,26 +139,27 @@ option! {
     /// When enabled, background threads are created on demand (the number of
     /// background threads will be no more than the number of CPUs or active
     /// arenas). Threads run periodically and handle purging asynchronously.
+    /// On Apple and Windows targets, bundled jemalloc returns
+    /// [`Error::NOT_FOUND`] when accessing this control.
     ///
     /// ```
     /// # #[global_allocator]
     /// # static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
     /// #
     /// # fn main() {
-    /// # #[cfg(not(any(target_vendor = "apple", windows)))] {
-    /// #
-    /// use tikv_jemalloc_ctl::background_thread;
+    /// use tikv_jemalloc_ctl::{background_thread, Error};
     /// let bg = background_thread::mib().unwrap();
+    /// if cfg!(any(target_vendor = "apple", windows)) {
+    ///     assert_eq!(bg.read(), Err(Error::NOT_FOUND));
+    ///     return;
+    /// }
     /// let s = bg.read().unwrap();
-    /// println!("background_threads enabled: {}", s);
     /// let p = background_thread::update(!s).unwrap();
-    /// println!("background_threads enabled: {} => {}", p, bg.read().unwrap());
     /// assert_eq!(p, s);
+    /// assert_eq!(bg.read().unwrap(), !s);
     /// background_thread::write(s).unwrap();
-    /// println!("background_threads enabled: {}", bg.read().unwrap());
-    /// assert_eq!(p, s);
+    /// assert_eq!(bg.read().unwrap(), s);
     /// #
-    /// # } // #[cfg(..)]
     /// # }
     /// ```
     mib_docs: /// See [`background_thread`].
@@ -168,25 +168,27 @@ option! {
 option! {
     max_background_threads max_background_threads_mib[ name: b"max_background_threads\0" ] => libc::size_t |
     ops: r, w, u |
-    #[cfg(not(any(target_vendor = "apple", windows)))]
     test: max_background_threads_read_write_update_test |
     docs:
     /// Maximum number of background threads that will be created.
+    /// On Apple and Windows targets, bundled jemalloc returns
+    /// [`Error::NOT_FOUND`] when accessing this control.
     ///
     /// ```
     /// # #[global_allocator]
     /// # static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
     /// #
     /// # fn main() {
-    /// # #[cfg(not(any(target_vendor = "apple", windows)))] {
-    /// #
-    /// use tikv_jemalloc_ctl::max_background_threads;
+    /// use tikv_jemalloc_ctl::{max_background_threads, Error};
     /// let m = max_background_threads::mib().unwrap();
+    /// if cfg!(any(target_vendor = "apple", windows)) {
+    ///     assert_eq!(m.read(), Err(Error::NOT_FOUND));
+    ///     return;
+    /// }
     /// println!("max_background_threads: {}", m.read().unwrap());
     /// m.write(2).unwrap();
     /// assert_eq!(m.read().unwrap(), 2);
     /// #
-    /// # } // #[cfg(..)]
     /// # }
     /// ```
     mib_docs: /// See [`max_background_threads`].

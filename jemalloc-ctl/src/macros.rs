@@ -146,9 +146,24 @@ macro_rules! make_test {
         #[cfg(test)]
         #[test]
         fn $test_fn() {
-            // Requires profiling to be enabled at runtime.
-            if stringify!($id) == "prof_active" && cfg!(feature = "profiling") {
-                return;
+            match stringify!($id) {
+                "background_thread" |
+                "max_background_threads"
+                    if cfg!(any(target_vendor = "apple", windows)) => {
+                        let err = crate::Error::NOT_FOUND;
+                        let value = $test_val(<$ret_ty>::default());
+                        assert_eq!($id::read(), Err(err));
+                        assert_eq!($id::write(value), Err(err));
+                        assert_eq!($id::update(value), Err(err));
+                        let mib = $id::mib().unwrap();
+                        assert_eq!(mib.read(), Err(err));
+                        assert_eq!(mib.write(value), Err(err));
+                        assert_eq!(mib.update(value), Err(err));
+                        return;
+                    }
+                // Requires profiling to be enabled at runtime.
+                "prof_active" if cfg!(feature = "profiling") => return,
+                _ => (),
             }
 
             let a = $id::read().unwrap();
@@ -196,7 +211,6 @@ macro_rules! make_test {
 macro_rules! option {
     ($id:ident $mib_id:ident [ name: $byte_string:expr ] => $ret_ty:ty |
      ops: $($ops:ident),* |
-     $(#[$test_attr:meta])*
      test: $test_fn:tt |
      docs:
      $(#[$doc:meta])*
@@ -212,7 +226,6 @@ macro_rules! option {
             $ops!($id, $mib_id => $ret_ty);
         )*
 
-        $(#[$test_attr])*
         make_test!($id, $ret_ty, $test_fn, ($($ops),*));
     };
 }

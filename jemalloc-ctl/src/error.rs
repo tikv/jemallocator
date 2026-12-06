@@ -24,6 +24,11 @@ pub type NonZeroCInt = <c_int as NonZeroT>::T;
 pub struct Error(NonZeroCInt);
 
 impl Error {
+    /// The requested control is unknown or unavailable (`ENOENT`).
+    pub const NOT_FOUND: Self = match NonZeroCInt::new(libc::ENOENT as _) {
+        Some(errno) => Self(errno),
+        None => panic!("ENOENT must be nonzero"),
+    };
     pub(crate) const INVALID_ARGUMENT: Self =
         match NonZeroCInt::new(libc::EINVAL as _) {
             Some(errno) => Self(errno),
