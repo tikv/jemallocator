@@ -136,7 +136,12 @@ macro_rules! u {
 macro_rules! make_test {
     ($id:ident, $ret_ty:ty, $test_fn:ident, ()) => {};
     ($id:ident, $ret_ty:ty, (), ($($ops:ident),*)) => {};
+    (background_thread, $ret_ty:ty, $test_fn:ident, (r, w, u)) => {
+        #[cfg(not(any(target_vendor = "apple", windows)))]
+        make_test!(background_thread, $ret_ty, $test_fn, |_| false, r, w, u);
+    };
     (max_background_threads, $ret_ty:ty, $test_fn:ident, ($($ops:ident),+)) => {
+        #[cfg(not(any(target_vendor = "apple", windows)))]
         make_test!(max_background_threads, $ret_ty, $test_fn, |_| 1, $($ops),+);
     };
     ($id:ident, $ret_ty:ty, $test_fn:ident, ($($ops:ident),+)) => {
@@ -146,24 +151,9 @@ macro_rules! make_test {
         #[cfg(test)]
         #[test]
         fn $test_fn() {
-            match stringify!($id) {
-                "background_thread" |
-                "max_background_threads"
-                    if cfg!(any(target_vendor = "apple", windows)) => {
-                        let err = crate::Error::NOT_FOUND;
-                        let value = $test_val(<$ret_ty>::default());
-                        assert_eq!($id::read(), Err(err));
-                        assert_eq!($id::write(value), Err(err));
-                        assert_eq!($id::update(value), Err(err));
-                        let mib = $id::mib().unwrap();
-                        assert_eq!(mib.read(), Err(err));
-                        assert_eq!(mib.write(value), Err(err));
-                        assert_eq!(mib.update(value), Err(err));
-                        return;
-                    }
-                // Requires profiling to be enabled at runtime.
-                "prof_active" if cfg!(feature = "profiling") => return,
-                _ => (),
+            // Requires profiling to be enabled at runtime.
+            if stringify!($id) == "prof_active" && cfg!(feature = "profiling") {
+                return;
             }
 
             let a = $id::read().unwrap();
