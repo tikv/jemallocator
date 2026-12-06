@@ -1,9 +1,7 @@
 //! Check that Jemalloc reads the executable's malloc_conf at startup.
-//! This override is independent of jemalloc-sys's build-time defaults.
-//! `opt.background_thread` reports the requested value. On builds without
-//! background thread support, jemalloc can report that value even though
-//! background thread initialization fails.
 #![cfg(feature = "background_threads_runtime_support")]
+// jemalloc reads malloc_conf before the test harness starts, so gate its exports too.
+#![cfg(not(any(target_vendor = "apple", windows)))]
 
 #[path = "support/mallctl.rs"]
 mod mallctl;
