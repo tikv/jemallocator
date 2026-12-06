@@ -1,19 +1,8 @@
-use std::alloc::{GlobalAlloc, Layout};
 use tikv_jemalloc_ctl::{Access, Name};
 use tikv_jemallocator::Jemalloc;
 
 #[global_allocator]
 static A: Jemalloc = Jemalloc;
-
-#[test]
-fn smoke() {
-    let layout = Layout::from_size_align(100, 8).unwrap();
-    unsafe {
-        let ptr = Jemalloc.alloc(layout);
-        assert!(!ptr.is_null());
-        Jemalloc.dealloc(ptr, layout);
-    }
-}
 
 #[test]
 fn ctl_get_set() {

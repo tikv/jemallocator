@@ -42,5 +42,10 @@ mod tests {
         // SAFETY: The indices were obtained above for the same key and type.
         let restored = unsafe { Mib::from_raw(&expected) }.unwrap();
         assert_eq!(mib, restored);
+
+        // SAFETY: arenas.nbins returns the number of bin size classes as an unsigned.
+        let nbins: libc::c_uint =
+            unsafe { raw::read(b"arenas.nbins\0") }.unwrap();
+        assert!(nbins > 0);
     }
 }

@@ -5,9 +5,11 @@
 
 #![cfg(feature = "alloc_trait")]
 
+#[path = "support/size_classes.rs"]
+mod size_classes;
+
 use core::alloc::{Allocator, Layout};
 use core::ptr::NonNull;
-use tikv_jemalloc_ctl::raw;
 use tikv_jemallocator::Jemalloc;
 
 #[global_allocator]
@@ -417,13 +419,9 @@ fn large_growth_preserves_prefix_and_stays_consistent() {
     }
 }
 
-fn first_extent_size() -> usize {
-    unsafe { raw::read(b"arenas.lextent.0.size\0") }.unwrap()
-}
-
 #[test]
 fn shrink_to_first_extent_class_preserves_contents() {
-    let narrow = layout(first_extent_size(), 1);
+    let narrow = layout(size_classes::first_extent_size(), 1);
     let wide = layout(narrow.size() * 2, 1);
     unsafe {
         let block = A.allocate(wide).unwrap();
@@ -444,12 +442,8 @@ fn shrink_to_first_extent_class_preserves_contents() {
 /// slab/extent, and extent/extent (where settling stays attempted).
 #[test]
 fn cross_class_resizes_stay_consistent_under_settle_gate() {
-    let first_extent = first_extent_size();
-    let nbins: libc::c_uint = unsafe { raw::read(b"arenas.nbins\0") }.unwrap();
-    let mut bin_size_mib = [0; 4];
-    raw::name_to_mib(b"arenas.bin.0.size\0", &mut bin_size_mib).unwrap();
-    bin_size_mib[2] = nbins as usize - 1;
-    let last_slab: usize = unsafe { raw::read_mib(&bin_size_mib) }.unwrap();
+    let first_extent = size_classes::first_extent_size();
+    let last_slab = size_classes::last_slab_size();
     assert!(last_slab < first_extent);
 
     for &(lo, hi, cycles) in &[

@@ -52,10 +52,6 @@ required-features = ["nightly_bench"]
 tikv-jemalloc-sys = { path = "../jemalloc-sys", version = "0.8.0", default-features = false }
 libc = { version = "^0.2.8", default-features = false }
 
-[dev-dependencies]
-# Keep this test dependency local to avoid a publication cycle with jemalloc-ctl.
-tikv-jemalloc-ctl = { path = "../jemalloc-ctl" }
-
 [features]
 default = ["background_threads_runtime_support"]
 alloc_trait = []
